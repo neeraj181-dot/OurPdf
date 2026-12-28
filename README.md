@@ -1,117 +1,166 @@
-# OurPdf — All-in-One Document & Image Workspace
+<div align="center">
 
-OurPdf is a comprehensive document productivity application featuring a **Word-style PDF editor**, **PDF & Image Toolkits**, **FastAPI Python backend with OCR**, **PostgreSQL database with Alembic migrations**, **User Authentication**, and **Persistent Document Storage**.
+# OurPDF
 
----
+**A document and image workspace for editing, converting and organizing files.**
 
-## Architecture Overview
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?logo=vite)](https://vite.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)](https://www.postgresql.org/)
+
+[Open the website](https://ourpdf-ochre.vercel.app/) · [Report an issue](https://github.com/neeraj181-dot/OurPdf/issues)
+
+</div>
+
+> The website is hosted on Vercel. The separate Python API and production storage must be configured for server-side features to work. Until the live integration is verified, use only non-sensitive sample files.
+
+## Features
+
+| Area | Tools |
+| --- | --- |
+| PDF editing | Create and edit documents, annotate, draw, sign and fill forms, watermark and add page numbers |
+| PDF organization | Merge, split, reorder, rotate, duplicate, delete and crop pages |
+| Conversion | Word ↔ PDF, PDF → Excel/PowerPoint, images → PDF |
+| PDF utilities | Compression, OCR and text extraction, search, redaction, password protection and unlocking with an authorized password |
+| Image studio | Crop, resize, rotate, flip, compress, convert formats and trace images to SVG |
+| Accounts | Registration, sign-in, document storage and processing history when configured |
+
+Some tools operate in the browser; others upload documents to the backend for processing. OCR and AI features can require additional server dependencies and API configuration. Review applicable privacy requirements before uploading confidential files.
+
+## Architecture
 
 ```text
-OurPDF/
-├── frontend/          # React 19 + Vite + TypeScript + Tailwind CSS + pdf-lib + pdfjs-dist
-├── backend/           # FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL + PyMuPDF
+OurPdf/
+├── frontend/       React 19 · TypeScript · Vite · Tailwind CSS
+│   └── src/        UI, editors, tool workspaces, API client
+├── backend/        FastAPI · Python · SQLAlchemy · Alembic
+│   ├── app/        API routes, PDF services, authentication, models
+│   └── requirements.txt
 └── README.md
 ```
 
----
+The Vercel frontend sends HTTP requests to the Render API. The backend uses PyMuPDF and other document-processing packages; it supports a configured PostgreSQL database and a SQLite local-development option.
 
-## 1. Backend Setup (FastAPI + PostgreSQL)
+## Run locally
 
-### Step 1: Open PowerShell and navigate to `backend`
+Prerequisites: Git, Node.js (a version supported by the frontend dependencies), and Python 3.
+
+```powershell
+git clone https://github.com/neeraj181-dot/OurPdf.git
+cd OurPdf
+```
+
+### 1. Backend
+
+Open PowerShell in the repository.
+
 ```powershell
 cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### Step 2: Create and activate virtual environment
+Edit `backend/.env`. For an isolated **local demo only**, configure a fresh SQLite database:
+
+```dotenv
+DATABASE_URL=sqlite:///./local-dev.db
+SECRET_KEY=replace_with_a_unique_random_secret
+FRONTEND_URL=http://localhost:3000
+ALLOWED_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000"]
+```
+
+For PostgreSQL, supply your own authorized connection URL and apply the existing Alembic migrations as appropriate. Never commit your actual settings or API keys. For AI-based tools, supply an authorized `AI_API_KEY` and supported model in the backend environment.
+
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Step 3: Install dependencies
-```powershell
-pip install -r requirements.txt
-```
+API: <http://127.0.0.1:8000/docs> · Health check: <http://127.0.0.1:8000/api/health>
 
-### Step 4: Configure Environment & Database
-Copy `.env.example` to `.env`:
-```powershell
-cp .env.example .env
-```
+### 2. Frontend
 
-Configure your PostgreSQL database URL in `backend/.env`:
-```env
-DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/easypdf
-SECRET_KEY=your_secret_jwt_key_here
-ACCESS_TOKEN_EXPIRE_MINUTES=1440
-```
-*(Note: If PostgreSQL is not running, the backend automatically defaults to local SQLite `sqlite:///./easypdf.db`)*
-
-### Step 5: Run Database Migrations
-```powershell
-alembic upgrade head
-```
-
-### Step 6: Start FastAPI Backend Server
-```powershell
-python -m uvicorn app.main:app --reload --port 8000
-```
-
-* **Backend URL**: `http://127.0.0.1:8000`
-* **Swagger API Interactive Docs**: `http://127.0.0.1:8000/docs`
-* **ReDoc Documentation**: `http://127.0.0.1:8000/redoc`
-
----
-
-## 2. Frontend Setup (React 19 + Vite)
-
-Open a second PowerShell terminal:
+Open a second terminal in the repository.
 
 ```powershell
 cd frontend
-npm install
+npm ci
+```
+
+Set `VITE_API_URL=http://127.0.0.1:8000/api` in `frontend/.env.local`.
+
+```powershell
 npm run dev
 ```
 
-* **Frontend Web App**: `http://localhost:3000`
+Open <http://localhost:3000>.
 
----
+## Deployment
 
-## 3. Core Feature Capabilities
+Deploy the two directories as separate services.
 
-### [ PDF ] Mode
-* **Create & Edit PDF**: Microsoft Word-style rich text document editor, continuous typing, A4/Letter pages, headings, tables, images, headers/footers, page numbers, and direct PDF compilation.
-* **Word ↔ PDF**: Full Word (`.docx`) to PDF and PDF to Word (`.docx`) conversions.
-* **Organize & Pages**: Merge PDF, Split PDF, Organize & Rotate (90°/180°/270°), Duplicate, and Delete pages.
-* **Enhance & Edit**: Add Watermark, Remove Watermark, Annotate & Draw, and Add Page Numbers.
-* **Optimize**: Compress PDF with Low, Balanced, High settings and real size comparison stats (`Saved %`).
-* **Extract & OCR**: Scanned PDF & image text extraction via FastAPI Python backend.
-* **Security & Search**: Protect PDF (password encryption), Unlock PDF, and keyword Search PDF with page navigation.
+### Render — Python backend
 
-### [ IMAGE ] Mode
-* **Image Workspace Studio**: Crop, Resize (aspect-ratio lock), Rotate (90°/180°/270°), Flip (H/V), Quality slider.
-* **Images → PDF**: Convert single or multiple PNG/JPG/WebP images into a consolidated PDF.
-* **Image → SVG**: Client-side vector tracing (`imagetracerjs`) to true vector SVG.
-* **Image Format Conversion**: Convert between PNG, JPG, JPEG, WebP, and SVG.
-* **Image Compression**: Real before/after file size reduction and direct download.
+| Setting | Value |
+| --- | --- |
+| Source | This repository, `main` |
+| Runtime | Python |
+| Root directory | `backend` |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health check | `/api/health` |
 
-### User Accounts & Saved Documents
-* **Authentication**: JWT-based user registration, login, and secure bcrypt password hashing.
-* **My Documents**: User-isolated persistent storage (`backend/storage/user_<id>/`) with ownership validation.
-* **Recent Activity**: Live database audit log of document processing operations.
-* **Privacy-First**: Client-side processing by default; files are only uploaded to storage when the user explicitly clicks *"Save to My Documents"*.
+Configure the following environment variables in Render:
 
----
+- `FRONTEND_URL`: the exact Vercel origin.
+- `ALLOWED_ORIGINS`: a JSON array, e.g. `["https://ourpdf-ochre.vercel.app"]` (include only authorized frontends).
+- `SECRET_KEY`: a newly generated, strong secret. **Do not use the development default.**
+- `DATABASE_URL`: a database connection URL for your own PostgreSQL database, or a fresh SQLite path for a disposable demo.
+- `AI_API_KEY` and `AI_MODEL_NAME`: optional; required for features using the configured AI provider.
 
-## 4. Build & Production Verification
+Verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok"}` before connecting the frontend.
+
+### Vercel — React frontend
+
+| Setting | Value |
+| --- | --- |
+| Framework preset | Vite |
+| Root directory | `frontend` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+
+Set the **Production** environment variable:
+
+```dotenv
+VITE_API_URL=https://<your-render-service>.onrender.com/api
+```
+
+Redeploy the frontend after changing the variable because Vite embeds it at build time. Do not put backend secrets in any `VITE_*` environment variable.
+
+### Production considerations
+
+- Use persistent database and file storage before offering saved documents to real users. Temporary Render instance storage may be lost on redeploy or restart.
+- Do not use the existing development database, test documents, or virtual environments as production data.
+- Browser-side conversion and backend processing are distinct. Linux-specific deployment dependencies for OCR or conversion must be verified; some Word conversion paths use Windows-specific components.
+- Keep service credentials private and verify a harmless sample PDF round trip before accepting real files.
+
+## Development checks
 
 ```powershell
-# Frontend TypeScript check and production build:
 cd frontend
 npm run lint
 npm run build
-
-# Backend test suite:
-cd backend
-python test_api_client.py
 ```
+
+The backend includes integration tests under `backend/test_*.py`. Run against an isolated test server and database, not a production deployment.
+
+## Contributing and license
+
+OurPDF is developed by [Neeraj](https://github.com/neeraj181-dot). Project-wide licensing is pending final review. Third-party dependencies retain their individual licenses; in particular, [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html) is available under AGPL or commercial licensing. This repository does not grant rights beyond those expressly provided by applicable licenses.
+
+## Deployment references
+
+- [Deploy FastAPI on Render](https://render.com/docs/deploy-fastapi)
+- [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
