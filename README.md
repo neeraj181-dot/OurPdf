@@ -8,6 +8,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?logo=vite)](https://vite.dev/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)](https://www.postgresql.org/)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
 
 [Open the website](https://ourpdf-ochre.vercel.app/) · [Report an issue](https://github.com/neeraj181-dot/OurPdf/issues)
 
@@ -158,7 +159,11 @@ The backend includes integration tests under `backend/test_*.py`. Run against an
 
 ## Contributing and license
 
-OurPDF is developed by [Neeraj](https://github.com/neeraj181-dot). Project-wide licensing is pending final review. Third-party dependencies retain their individual licenses; in particular, [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html) is available under AGPL or commercial licensing. This repository does not grant rights beyond those expressly provided by applicable licenses.
+OurPDF is developed by [Neeraj](https://github.com/neeraj181-dot) and is licensed under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). You may use, study, modify, and redistribute the code subject to the license conditions. Changes to the official repository go through pull requests; the protected main branch remains under the maintainer’s control.
+
+If you distribute or operate a modified version over a network, comply with the applicable AGPL source-code and notice requirements. Third-party dependencies retain their individual licenses, including [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html).
+
+[License text](LICENSE) · [Source code](https://github.com/neeraj181-dot/OurPdf)
 
 ## Deployment references
 
